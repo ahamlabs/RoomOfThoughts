@@ -1,0 +1,77 @@
+: << 'CMDBLOCK'
+@echo off
+rem Room of Thoughts. One file for Windows, Mac and Linux.
+rem Windows: double-click it.   Mac or Linux: open Terminal, type  sh  and a space, drag this file in, press Enter.
+setlocal
+set "TW_FILE=%~f0"
+powershell -NoProfile -Command "$f=[IO.File]::OpenRead($env:TW_FILE);$b=New-Object byte[] 16384;[void]$f.Read($b,0,16384);$f.Close();$t=[Text.Encoding]::ASCII.GetString($b);$a=$t.IndexOf('#PS'+'1');$z=$t.IndexOf('#PS'+'2');& ([ScriptBlock]::Create($t.Substring($a,$z-$a)))"
+if errorlevel 1 pause
+exit /b
+#PS1
+$ErrorActionPreference='Stop'
+try {
+  $size=@SIZE@; $sum='@SUM@'; $ver='@VER@'
+  $root=$env:ROOM_HOME; if (-not $root) { $root=Join-Path $env:USERPROFILE 'RoomOfThoughts'; $was=Join-Path $env:USERPROFILE 'Typewriter'; if (-not (Test-Path $root) -and (Test-Path (Join-Path $was 'room\.build'))) { Move-Item $was $root } }
+  $sys=Join-Path $env:SystemRoot 'System32'; $tar=Join-Path $sys 'tar.exe'; $curl=Join-Path $sys 'curl.exe'
+  if (-not (Test-Path $tar) -or -not (Test-Path $curl)) { throw 'This needs Windows 10 (2018) or newer.' }
+  $cpu=$env:PROCESSOR_ARCHITEW6432; if (-not $cpu) { $cpu=$env:PROCESSOR_ARCHITECTURE }
+  if ($cpu -eq 'ARM64') { $a='win-arm64'; $h='@win-arm64@' } elseif ($cpu -eq 'AMD64') { $a='win-x64'; $h='@win-x64@' } else { throw 'This needs 64-bit Windows.' }
+  function Sum($p) { $s=[Security.Cryptography.SHA256]::Create(); $f=[IO.File]::OpenRead($p); try { ([BitConverter]::ToString($s.ComputeHash($f)) -replace '-','').ToLower() } finally { $f.Close() } }
+  [void](New-Item -ItemType Directory -Force $root); $dir=Join-Path $root "node-$ver-$a"; $node=Join-Path $dir 'node.exe'
+  if (-not (Test-Path $node)) {
+    Write-Host "`n  Getting Node.js $ver from nodejs.org (about 40 MB, once)`n"; $z=Join-Path $root 'node.zip'
+    & $curl -fL --retry 3 --progress-bar -o $z "https://nodejs.org/dist/$ver/node-$ver-$a.zip"; if ($LASTEXITCODE) { throw 'Node.js could not be downloaded. Check the connection and run this again.' }
+    if ((Sum $z) -ne $h) { Remove-Item $z; throw 'The Node.js download was damaged or changed, so it was thrown away. Run this again.' }
+    $tmp=Join-Path $root 'node.new'; if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }; [void](New-Item -ItemType Directory $tmp)
+    & $tar -xf $z -C $tmp; if ($LASTEXITCODE) { throw 'Node.js could not be unpacked.' }
+    Move-Item (Join-Path $tmp "node-$ver-$a") $dir; Remove-Item -Recurse -Force $tmp; Remove-Item $z
+  }
+  $room=Join-Path $root 'room'; $mark=Join-Path $room '.build'; $more=@()
+  if (-not (Test-Path $mark) -or ([IO.File]::ReadAllText($mark) -ne $sum)) {
+    Write-Host '  Unpacking the room'; $new=Join-Path $root 'room.new'; $pack=Join-Path $root 'room.tgz'
+    $i=[IO.File]::OpenRead($env:TW_FILE); if ($i.Length -le $size) { throw 'This file is incomplete. Please download it again.' }; [void]$i.Seek(-$size,[IO.SeekOrigin]::End); $o=[IO.File]::Create($pack); $i.CopyTo($o); $o.Close(); $i.Close()
+    if ((Sum $pack) -ne $sum) { throw 'This file is incomplete. Please download it again.' }
+    if (Test-Path $new) { Remove-Item -Recurse -Force $new }; [void](New-Item -ItemType Directory $new)
+    & $tar -xzf $pack -C $new; if ($LASTEXITCODE) { throw 'The room could not be unpacked.' }; Remove-Item $pack
+    & $node (Join-Path $new 'server/unpack.mjs') $new $room $sum; if ($LASTEXITCODE) { throw 'The room could not be put in place. Close it if it is open, then run this again.' }
+    $more=@('--first')
+  }
+  & $node (Join-Path $room 'server/open.mjs') @more
+} catch { Write-Host "`n  $($_.Exception.Message)`n"; exit 1 }
+#PS2
+CMDBLOCK
+set -eu
+say() { printf '\n  %s\n' "$1"; }; stop() { say "$1"; exit 1; }
+size=@SIZE@; sum=@SUM@; ver=@VER@
+root=${ROOM_HOME:-$HOME/RoomOfThoughts}; was=$HOME/Typewriter   # its first name; what is in there moves along
+if [ -z "${ROOM_HOME:-}" ] && [ ! -e "$root" ] && [ -f "$was/room/.build" ]; then mv "$was" "$root"; fi
+os=$(uname -s); cpu=$(uname -m)
+case "$os" in
+  Darwin) [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = 1 ] && cpu=arm64; os=darwin ;;
+  Linux) os=linux; if [ -n "$(find /lib -maxdepth 1 -name 'ld-musl-*' 2>/dev/null)" ] && [ -z "$(find /lib/ /lib64/ -maxdepth 1 -name 'ld-linux-*' 2>/dev/null)" ]; then stop "This Linux (musl) is not supported. Use one built on glibc, such as Ubuntu, Fedora or Debian."; fi ;;
+  *) stop "This runs on Windows, Mac and Linux." ;;
+esac
+case "$cpu" in arm64|aarch64) cpu=arm64 ;; x86_64|amd64) cpu=x64 ;; *) stop "This needs a 64-bit Intel, AMD or ARM computer." ;; esac
+case "$os-$cpu" in
+  darwin-arm64) h=@darwin-arm64@ ;;
+  darwin-x64) h=@darwin-x64@ ;;
+  linux-arm64) h=@linux-arm64@ ;;
+  linux-x64) h=@linux-x64@ ;;
+esac
+hash() { if command -v sha256sum >/dev/null 2>&1; then sha256sum < "$1"; else shasum -a 256 < "$1"; fi | cut -d' ' -f1; }
+mkdir -p "$root"; name=node-$ver-$os-$cpu; node=$root/$name/bin/node
+if [ ! -x "$node" ]; then
+  say "Getting Node.js $ver from nodejs.org (about 55 MB, once)"; url=https://nodejs.org/dist/$ver/$name.tar.gz; z=$root/node.tgz
+  if command -v curl >/dev/null 2>&1; then curl -fL --retry 3 --progress-bar -o "$z" "$url"; elif command -v wget >/dev/null 2>&1; then wget -O "$z" "$url"; else stop "Please install curl first, then run this again."; fi || stop "Node.js could not be downloaded. Check the connection and run this again."
+  [ "$(hash "$z")" = "$h" ] || { rm -f "$z"; stop "The Node.js download was damaged or changed, so it was thrown away. Run this again."; }
+  rm -rf "$root/node.new"; mkdir "$root/node.new"; tar xzf "$z" -C "$root/node.new"; mv "$root/node.new/$name" "$root/$name"; rm -rf "$root/node.new" "$z"
+fi
+first=
+if [ "$(cat "$root/room/.build" 2>/dev/null || true)" != "$sum" ]; then
+  say "Unpacking the room"; tail -c "$size" "$0" > "$root/room.tgz"
+  [ "$(hash "$root/room.tgz")" = "$sum" ] || { rm -f "$root/room.tgz"; stop "This file is incomplete. Please download it again."; }
+  rm -rf "$root/room.new"; mkdir "$root/room.new"; tar xzf "$root/room.tgz" -C "$root/room.new"; rm -f "$root/room.tgz"
+  "$node" "$root/room.new/server/unpack.mjs" "$root/room.new" "$root/room" "$sum"; first=--first
+fi
+exec "$node" "$root/room/server/open.mjs" $first "$@"
+exit
