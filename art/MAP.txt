@@ -1,0 +1,15 @@
+Pictures on the walls. Name a file after its frame: 1.jpg, 2.png, 3.webp ...
+jpg, jpeg, png, webp, avif and gif work. A number with no file has no frame. Reload the page after a change.
+
+ 1  over the fireplace
+ 2  left wall, near the window
+ 3  left wall, behind the armchair
+ 4  window wall, right of the bookcases
+ 5  right wall, past the bookcases
+ 6  right wall, past the lamp and the cats' cabinet
+ 7  door wall, left of the door
+ 8  door wall, right of the door
+ 9  door wall, far right
+10  window wall, left of the fireplace   (empty)
+11  left wall, past the bookcases        (empty)
+12  right wall, far corner               (empty)

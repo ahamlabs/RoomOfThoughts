@@ -1,0 +1,9 @@
+Stockfish
+
+`stockfish.js` and `stockfish.wasm` are Stockfish.js 19.0.2, the "lite, single-threaded" build, unchanged except for their names (they were `stockfish-19-lite-single.js` and `.wasm`).
+
+- Licence: GNU General Public License, version 3. The text is in `LICENSE-GPL-3.0.txt`.
+- Source: https://github.com/nmrugg/stockfish.js (release v19.0.2), based on https://github.com/official-stockfish/Stockfish
+- Authors: the Stockfish developers; the browser version is by Nathan Rugg and Chess.com, LLC.
+
+It runs as a program of its own, in a Web Worker. The room only sends it chess positions as text and reads the move it answers with. If you pass this folder on, keep the licence and this note with it.

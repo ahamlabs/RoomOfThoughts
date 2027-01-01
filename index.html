@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Room of Thoughts</title>
+<meta name="claude:search" content="An interactive 3D writer's room: a mechanical typewriter on a wooden desk in a dim 1940s study. You feed in paper and write with your own keyboard, file pages on a bookshelf, bind them into books, and read PDF, EPUB and text books with bookmarks and notes. You can stand up and walk the room in first person, make coffee, smoke, play records or sit by the fire. Google Docs and Word files can be typed up as manuscripts, and pages rendered to PDF. Cats wander the room, can be named, fed and stroked, and there is a chess table. A typewriter simulator, reading room and digital toy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#120c08">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body class="arriving">
+<canvas id="scene" aria-hidden="true"></canvas>
+<textarea id="keys" aria-label="Typewriter keyboard. What you type here is typed on the page." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+<section id="arrive"><h1>Room of Thoughts</h1><p id="arrive-note">A desk, a lamp, a shelf of books, music on the radio and rain on the window. Best with sound on and a real keyboard.</p><button type="button" id="sit" disabled>Setting the desk</button><button type="button" id="b-install" hidden>Install as an app</button></section>
+<p id="hint" role="status"></p>
+<nav id="corner" aria-label="Desk"><button type="button" id="b-walk">Stand up</button><button type="button" id="b-lean">Lean in</button><button type="button" id="b-pages">Library</button><button type="button" id="b-break">Break</button><button type="button" id="b-phone" aria-pressed="false">Phone</button><button type="button" id="b-drawer">Drawer</button><button type="button" id="b-photo">Photograph</button><button type="button" id="b-mute" aria-pressed="false">Mute</button><claude-share></claude-share></nav>
+<div id="reader" role="toolbar" aria-label="Page in hand" hidden><button type="button" id="p-prev">Previous</button><span id="p-count"></span><button type="button" id="p-next">Next</button><button type="button" id="p-load">Put back in the machine</button><button type="button" id="p-up">Move earlier</button><button type="button" id="p-down">Move later</button><button type="button" id="p-draft" hidden>Earlier draft</button><button type="button" id="p-prop">Prop by the machine</button><button type="button" id="p-send">Send as a letter</button><button type="button" id="p-pdf">PDF</button><button type="button" id="p-image">Save image</button><button type="button" id="p-arch">Shelve</button><button type="button" id="p-bin">Throw away</button><button type="button" id="p-close">Put down</button></div>
+<div id="bookbar" role="toolbar" aria-label="Open book" hidden><button type="button" id="k-prev">Back</button><input type="range" id="k-seek" min="0" max="1" step="1" value="0" aria-label="Place in the book"><button type="button" id="k-next">Next</button><span id="k-count"></span><button type="button" id="k-near">Closer</button><button type="button" id="k-toc">Contents</button><button type="button" id="k-mark">Bookmark</button><button type="button" id="k-hl" aria-pressed="false">Highlight</button><button type="button" id="k-note">Note</button><button type="button" id="k-type" hidden>Type on this page</button><button type="button" id="k-pdf" hidden>PDF</button><button type="button" id="k-prop">Prop by the machine</button><button type="button" id="k-close">Back on the shelf</button></div>
+<div id="dot" hidden><i></i><span id="dot-label"></span></div>
+<section id="card" aria-live="polite" hidden></section>
+<div id="veil" aria-hidden="true"></div>
+<div id="night" aria-hidden="true"></div>
+<div id="lids" aria-hidden="true"></div>
+<aside id="drawer" aria-label="Desk drawer" inert><header><h2>Drawer</h2><button type="button" class="close">Close</button></header><nav></nav><div class="body"></div></aside>
+<div id="flash"></div>
+<section id="phone" aria-label="Phone" hidden></section>
+<p id="fps" hidden></p>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

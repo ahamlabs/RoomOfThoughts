@@ -1,0 +1,26 @@
+{
+  "name": "room-of-thoughts",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A writer's room in the browser: a mechanical typewriter, a library, cats, chess and visiting friends.",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "start": "node serve.mjs --open",
+    "test": "node --test",
+    "setup": "node server/setup.mjs",
+    "online": "npx --yes wrangler@4.177.0 dev --port 5173",
+    "deploy": "npx --yes wrangler@4.177.0 deploy",
+    "onefile": "node tools/onefile.mjs",
+    "docs": "node tools/docs.mjs"
+  },
+  "author": "Sayan Sarkar (psypherion)",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/psypherion/room-of-thoughts.git"
+  },
+  "homepage": "https://psypherion.github.io/room-of-thoughts-docs/"
+}
